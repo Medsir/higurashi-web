@@ -328,6 +328,7 @@ export class Player {
     const flag = Number(a[4] ?? 1)
     // Locuteur : nom explicite, sinon déduit de la voix jouée juste avant, sinon (ligne enchaînée
     // sans clic) le même que la ligne précédente.
+    const continuing = this.chained
     let speaker = pick(a[0], a[2])
     if (!speaker && this.pendingVoice) speaker = speakerFromVoice(this.pendingVoice.name)
     else if (!speaker && this.chained) speaker = this.state.lines.at(-1)?.speaker ?? ''
@@ -335,9 +336,10 @@ export class Player {
     this.pendingVoice = null
     this.chained = flag === LINE_CONST.Line_ContinueAfterTyping
     if (!text) return
-    // Style VN : quand le locuteur change, on repart sur une nouvelle boîte de dialogue.
+    // Style VN : une boîte par ligne de dialogue. Seule une ligne enchaînée sans clic (même locuteur)
+    // reste dans la boîte courante, sinon le texte précédent disparaîtrait avant d'être lu.
     const prev = this.state.lines
-    const sameBox = prev.length > 0 && prev[prev.length - 1].speaker === speaker
+    const sameBox = continuing && prev.length > 0 && prev[prev.length - 1].speaker === speaker
     const lines = [...(sameBox ? prev : []), { speaker, text, shown: 0 }]
     this.log.push({ speaker, text, voice })
     this.emit({ lines, windowOn: true })
