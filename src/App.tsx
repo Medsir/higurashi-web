@@ -209,9 +209,10 @@ function Game({ onPanel }: { onPanel: (p: Panel) => void }) {
             <div className="textbox" key={st.lines[0].speaker}>
               {st.lines[0].speaker && <div className="nameplate">{st.lines[0].speaker}</div>}
               <div className="textbody">
-                {st.lines.map((l, i) => <p key={i}>{l.text.slice(0, l.shown)}</p>)}
+                {st.lines.map((l, i) => (
+                  <p key={i}>{l.text.slice(0, l.shown)}{st.waiting && i === st.lines.length - 1 && <span className="caret">▼</span>}</p>
+                ))}
               </div>
-              {st.waiting && <span className="caret">▼</span>}
             </div>
           )}
         </div>
