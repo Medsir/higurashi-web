@@ -2,6 +2,7 @@
 import { AudioBank } from './audio'
 import { ASSETS, cgUrl } from './assets'
 import { loadScript } from './script'
+import { speakerFromVoice } from './speakers'
 import type { Expr, Op, Script } from './script'
 import { DEFAULT_SETTINGS, readSave, writeSave } from './storage'
 import type { Frame, SaveData, Settings } from './storage'
@@ -33,6 +34,8 @@ export class Player {
   order: Record<number, string[]> = {}
   movies: Record<number, string> = {}
   private lines = 0
+  private pendingVoice: string | null = null
+  private chained = false
   running = false
   skip = false
   auto = false
@@ -284,7 +287,7 @@ export class Player {
       case 'StopBGM': this.audio.stop('bgm', n(0)); delete this.state.bgm[n(0)]; return
       case 'PlaySE': this.audio.play('se', n(0), s(1), n(2), false); return
       case 'StopSE': this.audio.stop('se', n(0)); return
-      case 'ModPlayVoiceLS': this.audio.play('voice', n(0), s(2), n(3) || 128, false); return
+      case 'ModPlayVoiceLS': this.pendingVoice = s(2); this.audio.play('voice', n(0), s(2), n(3) || 128, false); return
 
       case 'StoreValueToLocalWork': this.locals.set(String(a[0]), n(1)); return
       case 'SetGlobalFlag': this.globals.set(String(a[0]), n(1)); return
@@ -318,7 +321,14 @@ export class Player {
     const tr = this.settings.lang === 'tr'
     const pick = (jp: unknown, other: unknown) => String((tr && other ? other : jp) ?? '')
     const text = pick(a[1], a[3]).replace(/<[^>]*>/g, '')
-    const speaker = pick(a[0], a[2])
+    const flag = Number(a[4] ?? 1)
+    // Locuteur : nom explicite, sinon déduit de la voix jouée juste avant, sinon (ligne enchaînée
+    // sans clic) le même que la ligne précédente.
+    let speaker = pick(a[0], a[2])
+    if (!speaker && this.pendingVoice) speaker = speakerFromVoice(this.pendingVoice)
+    else if (!speaker && this.chained) speaker = this.state.lines.at(-1)?.speaker ?? ''
+    this.pendingVoice = null
+    this.chained = flag === LINE_CONST.Line_ContinueAfterTyping
     if (!text) return
     // Style VN : quand le locuteur change, on repart sur une nouvelle boîte de dialogue.
     const prev = this.state.lines
@@ -348,7 +358,6 @@ export class Player {
     // le clic qui a terminé la frappe ne compte pas comme "suivant"
     const ls = this.state.lines.slice(); if (ls[idx]) ls[idx] = { ...ls[idx], shown: text.length }
     this.emit({ lines: ls })
-    const flag = Number(a[4] ?? 1)
     if (flag !== LINE_CONST.Line_ContinueAfterTyping) await this.waitClick()
   }
 
