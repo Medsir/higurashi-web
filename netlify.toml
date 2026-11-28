@@ -1,0 +1,8 @@
+# Déploiement Netlify : l'application seule (les assets du jeu sont hébergés ailleurs).
+# Définir VITE_ASSETS_BASE dans Site configuration > Environment variables.
+[build]
+  command = "npm run build:app"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
