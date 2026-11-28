@@ -6,7 +6,7 @@ Lecteur web (React + Vite + TypeScript) pour *Higurashi no Naku Koro ni* (épiso
 
 ## Fonctionnalités
 
-- Lecture des scripts du jeu : texte, fonds, sprites, musiques, voix, effets, secousses, fondus.
+- Lecture des scripts du jeu : texte, fonds, sprites, musiques, voix, effets, secousses, fondus, choix.
 - Écran d'accueil : nouvelle partie (depuis l'épisode 1, chapitres puis épisodes enchaînés automatiquement), continuer (autosave), charger, réglages.
 - Opening vidéo de chaque épisode, passable d'un clic.
 - 12 slots de sauvegarde + autosave, dans le `localStorage` du navigateur.
