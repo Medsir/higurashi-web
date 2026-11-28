@@ -83,3 +83,17 @@ button.on { background: #8a2a33; }
 /* Pas de sélection de texte en jeu */
 .stage-wrap, .toolbar, .movie { user-select: none; -webkit-user-select: none; }
 .stage img, .movie video { -webkit-user-drag: none; user-drag: none; }
+
+.ep-grid.big { grid-template-columns: repeat(4, minmax(120px, 1fr)); max-width: 720px; }
+.ep-grid.big button { padding: 1em .6em; font-size: 1.05rem; background: rgba(20,6,8,.8); }
+.ep-grid.big small { font-size: .75rem; }
+.home h2 + .ep-grid { margin-top: 0; }
+.home nav + .ep-grid, .ep-grid + nav { margin-top: 1.5rem; }
+.ep-actions { display: grid; gap: .6rem; margin-top: 1rem; }
+.ep-actions button { padding: .8em 1em; font-size: 1.05rem; }
+.ep-actions .primary { background: #7a1e27; border-color: #d33; font-weight: 600; }
+.ep-actions small, .tips small { opacity: .7; }
+.tips { display: grid; gap: .5rem; margin-top: .8rem; }
+.tips > div > button { width: 100%; text-align: left; }
+.tip-text { white-space: pre-wrap; margin: .5em .2em 1em; line-height: 1.6; }
+.panel .empty { opacity: .7; margin-top: 1rem; }

@@ -4,7 +4,7 @@ import { ASSETS, cgUrl } from './assets'
 import { loadScript } from './script'
 import { speakerFromVoice } from './speakers'
 import type { Expr, Op, Script } from './script'
-import { DEFAULT_SETTINGS, readSave, writeSave } from './storage'
+import { DEFAULT_SETTINGS, addTip, readSave, writeSave } from './storage'
 import type { Frame, SaveData, Settings } from './storage'
 
 export interface LayerState { src: string; x: number; y: number; z: number; ms: number; id: number; leaving?: boolean }
@@ -293,6 +293,10 @@ export class Player {
       case 'StopSE': this.audio.stop('se', n(0)); return
       case 'ModPlayVoiceLS': this.pendingVoice = { name: s(2), gain: n(3) || 128 }; this.audio.play('voice', n(0), s(2), n(3) || 128, false); return
 
+      case 'ShowTips': { // débloque l'indice (l'argument exact du script est consigné en console pour vérification)
+        if (import.meta.env.DEV) console.info('[tips]', this.ep, a)
+        addTip(this.ep, String(a[0])); return
+      }
       case 'StoreValueToLocalWork': this.locals.set(String(a[0]), n(1)); return
       case 'SetGlobalFlag': this.globals.set(String(a[0]), n(1)); return
       case 'SetLocalFlag': this.locals.set(String(a[0]), n(1)); return
@@ -312,7 +316,7 @@ export class Player {
       case 'SetSpeedOfMessage': case 'SetValidityOfUserEffectSpeed': case 'EnableJumpingOfReturnIcon':
       case 'GetAchievement': case 'ModSetLayerFilter': case 'StartShakingOfWindow': case 'SetColorOfMessage':
       case 'SetStyleOfMessageSwinging': case 'SetDrawingPointOfMessage': case 'StopFragment': case 'DrawFragment':
-      case 'ShowTips': case 'ShowExtras': case 'ShowChapterScreen': case 'ShowChapterPreview': case 'TitleScreen':
+      case 'ShowExtras': case 'ShowChapterScreen': case 'ShowChapterPreview': case 'TitleScreen':
       case 'LanguagePrompt': case 'ModPlayMovie': case 'Negative': case 'EnlargeScreen':
         return
       default:

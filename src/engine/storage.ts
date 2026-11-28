@@ -29,3 +29,13 @@ export function loadSettings(): Settings {
   try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SET_KEY) ?? '{}') } } catch { return DEFAULT_SETTINGS }
 }
 export function saveSettings(s: Settings) { localStorage.setItem(SET_KEY, JSON.stringify(s)) }
+
+// Indices (Tips) débloqués, par épisode.
+const TIPS_KEY = 'higurashi:tips:'
+export function readTips(ep: number): string[] {
+  try { return JSON.parse(localStorage.getItem(TIPS_KEY + ep) ?? '[]') } catch { return [] }
+}
+export function addTip(ep: number, id: string) {
+  const cur = readTips(ep)
+  if (!cur.includes(id)) localStorage.setItem(TIPS_KEY + ep, JSON.stringify([...cur, id]))
+}

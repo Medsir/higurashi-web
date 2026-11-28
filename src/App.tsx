@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { loadManifest } from './engine/assets'
 import type { Manifest } from './engine/assets'
 import { Player } from './engine/player'
-import { SLOTS, deleteSave, loadSettings, readSave, saveSettings } from './engine/storage'
+import { SLOTS, deleteSave, loadSettings, readSave, readTips, saveSettings } from './engine/storage'
+import { loadScript } from './engine/script'
 import type { Settings } from './engine/storage'
 import './App.css'
 
@@ -12,14 +13,16 @@ const EP_NAMES: Record<string, string> = {
 }
 const player = new Player()
 if (import.meta.env.DEV) (window as unknown as { __player: Player }).__player = player
-type Screen = 'menu' | 'game'
-type Panel = null | 'save' | 'load' | 'settings' | 'log'
+type Screen = 'menu' | 'episodes' | 'game'
+type Panel = null | 'save' | 'load' | 'settings' | 'log' | 'tips'
 
 export default function App() {
   const [manifest, setManifest] = useState<Manifest | null | undefined>(undefined)
   const [screen, setScreen] = useState<Screen>('menu')
   const [panel, setPanel] = useState<Panel>(null)
   const [settings, setSettings] = useState<Settings>(loadSettings)
+  const [epSel, setEpSel] = useState<number | null>(null) // épisode ouvert dans l'écran de choix
+  const [loadEp, setLoadEp] = useState<number | null>(null) // filtre du panneau Charger (null = tous)
 
   useEffect(() => { void loadManifest().then(setManifest) }, [])
   useEffect(() => { player.applySettings(settings); saveSettings(settings) }, [settings])
@@ -48,20 +51,24 @@ export default function App() {
 
   return (
     <div className="app">
-      {screen === 'menu'
-        ? <Menu manifest={manifest} onNew={newGame} onContinue={() => loadSlot(0)} onLoad={() => setPanel('load')} onSettings={() => setPanel('settings')} />
-        : <Game onPanel={setPanel} />}
+      {screen === 'menu' && <Menu manifest={manifest} onNew={newGame} onContinue={() => loadSlot(0)} onEpisodes={() => setScreen('episodes')} onSettings={() => setPanel('settings')} />}
+      {screen === 'episodes' && <EpisodeSelect manifest={manifest} onBack={() => setScreen('menu')} onPick={setEpSel} />}
+      {screen === 'game' && <Game onPanel={p => { if (p === 'load') setLoadEp(null); setPanel(p) }} />}
+      {screen === 'episodes' && epSel !== null && panel === null && (
+        <EpisodeMenu ep={epSel} onClose={() => setEpSel(null)} onNew={() => { setEpSel(null); newGame(epSel) }}
+          onLoad={() => { setLoadEp(epSel); setPanel('load') }} onTips={() => setPanel('tips')} />
+      )}
       {panel === 'save' && <SlotPanel mode="save" onClose={() => setPanel(null)} onPick={s => { player.saveTo(s); setPanel(null) }} />}
-      {panel === 'load' && <SlotPanel mode="load" onClose={() => setPanel(null)} onPick={loadSlot} />}
+      {panel === 'load' && <SlotPanel mode="load" ep={loadEp} onClose={() => setPanel(null)} onPick={s => { setEpSel(null); loadSlot(s) }} />}
+      {panel === 'tips' && epSel !== null && <TipsPanel ep={epSel} manifest={manifest} lang={settings.lang} onClose={() => setPanel(null)} />}
       {panel === 'settings' && <SettingsPanel s={settings} set={setSettings} onClose={() => setPanel(null)} />}
       {panel === 'log' && <LogPanel onClose={() => setPanel(null)} />}
     </div>
   )
 }
 
-function Menu({ manifest, onNew, onContinue, onLoad, onSettings }: { manifest: Manifest; onNew: (ep: number) => void; onContinue: () => void; onLoad: () => void; onSettings: () => void }) {
-  const eps = Object.keys(manifest.order).map(Number).sort((a, b) => a - b)
-  const [more, setMore] = useState(false)
+function Menu({ manifest, onNew, onContinue, onEpisodes, onSettings }: { manifest: Manifest; onNew: (ep: number) => void; onContinue: () => void; onEpisodes: () => void; onSettings: () => void }) {
+  const first = Math.min(...Object.keys(manifest.order).map(Number))
   const hasAuto = !!readSave(0)
   return (
     <div className="home">
@@ -70,19 +77,87 @@ function Menu({ manifest, onNew, onContinue, onLoad, onSettings }: { manifest: M
         <h1>ひぐらしのなく頃に</h1>
         <h2>Higurashi <span>Web</span></h2>
         <nav>
-          <button className="primary" onClick={() => onNew(eps[0])}>Nouvelle partie</button>
+          <button className="primary" onClick={() => onNew(first)}>Nouvelle partie</button>
+          <button onClick={onEpisodes}>Choisir un épisode</button>
           <button disabled={!hasAuto} onClick={onContinue}>Continuer</button>
-          <button onClick={onLoad}>Charger</button>
           <button onClick={onSettings}>Réglages</button>
-          <button className="ghost" onClick={() => setMore(!more)}>{more ? 'Masquer les épisodes' : 'Commencer un épisode…'}</button>
         </nav>
-        {more && (
-          <div className="ep-grid">
-            {eps.map(ep => <button key={ep} onClick={() => onNew(ep)}><small>Ep. {ep}</small>{EP_NAMES[ep]}</button>)}
-          </div>
-        )}
       </div>
     </div>
+  )
+}
+
+function EpisodeSelect({ manifest, onBack, onPick }: { manifest: Manifest; onBack: () => void; onPick: (ep: number) => void }) {
+  const eps = Object.keys(manifest.order).map(Number).sort((a, b) => a - b)
+  return (
+    <div className="home">
+      <div className="home-bg" />
+      <div className="home-inner">
+        <h2>Choisir un épisode</h2>
+        <div className="ep-grid big">
+          {eps.map(ep => <button key={ep} onClick={() => onPick(ep)}><small>Ep. {ep}</small>{EP_NAMES[ep]}</button>)}
+        </div>
+        <nav><button className="ghost" onClick={onBack}>← Retour</button></nav>
+      </div>
+    </div>
+  )
+}
+
+function EpisodeMenu({ ep, onClose, onNew, onLoad, onTips }: { ep: number; onClose: () => void; onNew: () => void; onLoad: () => void; onTips: () => void }) {
+  const saves = Array.from({ length: SLOTS + 1 }, (_, i) => readSave(i)).filter(d => d?.ep === ep).length
+  const tips = readTips(ep).length
+  return (
+    <Panel title={`Ep. ${ep} · ${EP_NAMES[ep]}`} onClose={onClose}>
+      <div className="ep-actions">
+        <button className="primary" onClick={onNew}>Nouvelle partie</button>
+        <button disabled={saves === 0} onClick={onLoad}>Charger une sauvegarde <small>({saves})</small></button>
+        <button onClick={onTips}>Indices <small>({tips} débloqué{tips > 1 ? 's' : ''})</small></button>
+      </div>
+    </Panel>
+  )
+}
+
+/** Texte d'un script d'indice : concatène les OutputLine (traduction si dispo). */
+async function readTipText(ep: number, name: string, lang: Settings['lang']): Promise<string> {
+  const sc = await loadScript(ep, name)
+  const out: string[] = []
+  for (const ops of Object.values(sc)) for (const op of ops) {
+    if (!('fn' in op) || op.fn !== 'OutputLine') continue
+    const [, jp, , tr] = op.args as unknown[]
+    const t = String((lang === 'tr' && tr ? tr : jp) ?? '').replace(/<[^>]*>/g, '').trim()
+    if (t) out.push(t)
+  }
+  return out.join('\n\n')
+}
+
+function TipsPanel({ ep, manifest, lang, onClose }: { ep: number; manifest: Manifest; lang: Settings['lang']; onClose: () => void }) {
+  const ids = readTips(ep)
+  const scripts = manifest.episodes[ep] ?? []
+  // Hypothèse : le script d'un indice a un nom contenant "tips" et l'identifiant de l'indice.
+  const findScript = (id: string) => {
+    const n = id.replace(/\D/g, '')
+    return scripts.find(x => /tips/i.test(x) && n && (x.replace(/\D/g, '').replace(/^0+/, '') === n.replace(/^0+/, '')))
+  }
+  const [open, setOpen] = useState<string | null>(null)
+  const [text, setText] = useState<string>('')
+  const show = (id: string) => {
+    setOpen(id); setText('…')
+    const sc = findScript(id)
+    if (!sc) { setText('Contenu indisponible pour cet indice.'); return }
+    readTipText(ep, sc, lang).then(t => setText(t || 'Contenu indisponible pour cet indice.')).catch(() => setText('Contenu indisponible pour cet indice.'))
+  }
+  return (
+    <Panel title={`Indices · ${EP_NAMES[ep]}`} onClose={onClose}>
+      {ids.length === 0 && <p className="empty">Aucun indice débloqué. Ils se débloquent en jouant l'épisode.</p>}
+      <div className="tips">
+        {ids.map(id => (
+          <div key={id}>
+            <button className={open === id ? 'on' : ''} onClick={() => open === id ? setOpen(null) : show(id)}>Indice {id}</button>
+            {open === id && <p className="tip-text">{text}</p>}
+          </div>
+        ))}
+      </div>
+    </Panel>
   )
 }
 
@@ -165,13 +240,13 @@ function Panel({ title, onClose, children }: { title: string; onClose: () => voi
   )
 }
 
-function SlotPanel({ mode, onClose, onPick }: { mode: 'save' | 'load'; onClose: () => void; onPick: (s: number) => void }) {
+function SlotPanel({ mode, ep = null, onClose, onPick }: { mode: 'save' | 'load'; ep?: number | null; onClose: () => void; onPick: (s: number) => void }) {
   const [, force] = useState(0)
   const slots = useMemo(() => Array.from({ length: SLOTS + 1 }, (_, i) => i), [])
   return (
     <Panel title={mode === 'save' ? 'Sauvegarder' : 'Charger'} onClose={onClose}>
       <div className="slots">
-        {slots.filter(s => mode === 'save' ? s > 0 : true).map(s => {
+        {slots.filter(s => mode === 'save' ? s > 0 : true).filter(s => mode === 'save' || ep === null || readSave(s)?.ep === ep).map(s => {
           const d = readSave(s)
           return (
             <div key={s} className="slot">
