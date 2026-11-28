@@ -212,7 +212,18 @@ function SettingsPanel({ s, set, onClose }: { s: Settings; set: (s: Settings) =>
 function LogPanel({ onClose }: { onClose: () => void }) {
   return (
     <Panel title="Historique" onClose={onClose}>
-      <div className="log">{player.log.slice(-200).map((t, i) => <p key={i}>{t}</p>)}</div>
+      <div className="log">
+        {player.log.length === 0 && <p className="empty">— aucun dialogue —</p>}
+        {player.log.slice(-200).map((e, i) => (
+          <div key={i} className="log-entry">
+            <div className="log-head">
+              {e.speaker && <b>{e.speaker}</b>}
+              {e.voice && <button className="replay" title="Rejouer la voix" onClick={() => player.replayVoice(e.voice!)}>▶ Voix</button>}
+            </div>
+            <p>{e.text}</p>
+          </div>
+        ))}
+      </div>
     </Panel>
   )
 }

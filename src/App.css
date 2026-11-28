@@ -29,8 +29,8 @@ button.on { background: #8a2a33; }
 @keyframes fo { from { opacity: 1 } to { opacity: 0 } }
 .film { transition-property: opacity; pointer-events: none; z-index: 50; }
 
-.textbox { position: absolute; z-index: 60; left: 6%; right: 6%; bottom: 5%; max-height: 40%; min-height: 24%; padding: 1.2em 1.6em; background: rgba(0,0,0,.72); border-radius: 6px; font-size: calc(var(--u) * 38); line-height: 1.55; display: flex; flex-direction: column; justify-content: flex-start; animation: box-in .18s ease-out both; }
-.textbody { overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; flex: 1; }
+.textbox { position: absolute; z-index: 60; left: 6%; right: 6%; bottom: 5%; max-height: 62%; padding: 1.2em 1.6em; background: rgba(0,0,0,.72); border-radius: 6px; font-size: calc(var(--u) * 38); line-height: 1.55; display: flex; flex-direction: column; justify-content: flex-start; animation: box-in .18s ease-out both; }
+.textbody { overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
 .textbox p { margin: 0; white-space: pre-wrap; }
 .nameplate { position: absolute; left: 1.2em; top: 0; transform: translateY(-100%); padding: .1em 1em; background: #7a1e27; border: 1px solid #d33; border-bottom: none; border-radius: 6px 6px 0 0; font-size: .85em; font-weight: 600; letter-spacing: .05em; line-height: 1.5; }
 @keyframes box-in { from { opacity: 0; transform: translateY(1.5%) } to { opacity: 1; transform: none } }
@@ -50,7 +50,12 @@ button.on { background: #8a2a33; }
 .slot small { opacity: .7; } .slot em { opacity: .9; font-style: normal; font-size: .9rem; }
 .settings { display: grid; gap: 1rem; margin-top: 1rem; }
 .settings label { display: grid; gap: .3rem; }
-.log p { margin: .4em 0; white-space: pre-wrap; }
+.log-entry { margin: .7em 0; padding-bottom: .6em; border-bottom: 1px solid #3a1a1e; }
+.log-head { display: flex; align-items: center; gap: .6rem; min-height: 1.6em; }
+.log-head b { color: #e66; }
+.log .replay { padding: .1em .6em; font-size: .75rem; }
+.log p { margin: .2em 0 0; white-space: pre-wrap; }
+.log .empty { opacity: .6; text-align: center; }
 
 /* Écran d'accueil */
 .home { position: relative; height: 100%; overflow: auto; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 30%, #3a0f14 0%, #120506 55%, #000 100%); }

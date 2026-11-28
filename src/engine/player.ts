@@ -8,6 +8,7 @@ import { DEFAULT_SETTINGS, readSave, writeSave } from './storage'
 import type { Frame, SaveData, Settings } from './storage'
 
 export interface LayerState { src: string; x: number; y: number; z: number; ms: number; id: number; leaving?: boolean }
+export interface LogEntry { speaker: string; text: string; voice?: { name: string; gain: number } }
 export interface GameState {
   bg: { src: string | null; color: string; prev: string | null; ms: number; id: number }
   layers: Record<number, LayerState>
@@ -34,12 +35,12 @@ export class Player {
   order: Record<number, string[]> = {}
   movies: Record<number, string> = {}
   private lines = 0
-  private pendingVoice: string | null = null
+  private pendingVoice: { name: string; gain: number } | null = null
   private chained = false
   running = false
   skip = false
   auto = false
-  log: string[] = []
+  log: LogEntry[] = []
   onEnd?: () => void
   private listeners = new Set<() => void>()
   private audio = new AudioBank()
@@ -132,6 +133,9 @@ export class Player {
   movieDone() { if (this.state.movie) { this.emit({ movie: null }); this.releaseAll() } }
 
   // ---------- entrées utilisateur ----------
+  /** Rejoue la voix d'une entrée de l'historique (canal dédié, sans couper la voix en cours). */
+  replayVoice(v: { name: string; gain: number }) { this.audio.play('voice', 99, v.name, v.gain, false) }
+
   advance() {
     if (this.state.choices) return
     if (this.state.movie) { this.movieDone(); return }
@@ -287,7 +291,7 @@ export class Player {
       case 'StopBGM': this.audio.stop('bgm', n(0)); delete this.state.bgm[n(0)]; return
       case 'PlaySE': this.audio.play('se', n(0), s(1), n(2), false); return
       case 'StopSE': this.audio.stop('se', n(0)); return
-      case 'ModPlayVoiceLS': this.pendingVoice = s(2); this.audio.play('voice', n(0), s(2), n(3) || 128, false); return
+      case 'ModPlayVoiceLS': this.pendingVoice = { name: s(2), gain: n(3) || 128 }; this.audio.play('voice', n(0), s(2), n(3) || 128, false); return
 
       case 'StoreValueToLocalWork': this.locals.set(String(a[0]), n(1)); return
       case 'SetGlobalFlag': this.globals.set(String(a[0]), n(1)); return
@@ -325,8 +329,9 @@ export class Player {
     // Locuteur : nom explicite, sinon déduit de la voix jouée juste avant, sinon (ligne enchaînée
     // sans clic) le même que la ligne précédente.
     let speaker = pick(a[0], a[2])
-    if (!speaker && this.pendingVoice) speaker = speakerFromVoice(this.pendingVoice)
+    if (!speaker && this.pendingVoice) speaker = speakerFromVoice(this.pendingVoice.name)
     else if (!speaker && this.chained) speaker = this.state.lines.at(-1)?.speaker ?? ''
+    const voice = this.pendingVoice ?? undefined
     this.pendingVoice = null
     this.chained = flag === LINE_CONST.Line_ContinueAfterTyping
     if (!text) return
@@ -334,7 +339,7 @@ export class Player {
     const prev = this.state.lines
     const sameBox = prev.length > 0 && prev[prev.length - 1].speaker === speaker
     const lines = [...(sameBox ? prev : []), { speaker, text, shown: 0 }]
-    this.log.push(text)
+    this.log.push({ speaker, text, voice })
     this.emit({ lines, windowOn: true })
     // machine à écrire
     const idx = lines.length - 1
