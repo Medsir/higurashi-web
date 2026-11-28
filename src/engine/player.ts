@@ -324,7 +324,7 @@ export class Player {
   private async outputLine(a: (number | string | boolean | null)[]) {
     const tr = this.settings.lang === 'tr'
     const pick = (jp: unknown, other: unknown) => String((tr && other ? other : jp) ?? '')
-    const text = pick(a[1], a[3]).replace(/<[^>]*>/g, '')
+    const text = pick(a[1], a[3]).replace(/<[^>]*>/g, '').replace(/^[ \t]*[—–―-][ \t]*/gm, '')
     const flag = Number(a[4] ?? 1)
     // Locuteur : nom explicite, sinon déduit de la voix jouée juste avant, sinon (ligne enchaînée
     // sans clic) le même que la ligne précédente.
