@@ -4,6 +4,7 @@ import type { Manifest } from './engine/assets'
 import { Player } from './engine/player'
 import { SLOTS, deleteSave, loadSettings, readSave, readTips, saveSettings } from './engine/storage'
 import { loadScript } from './engine/script'
+import { speakerColor } from './engine/speakers'
 import type { Settings } from './engine/storage'
 import './App.css'
 
@@ -207,7 +208,7 @@ function Game({ onPanel }: { onPanel: (p: Panel) => void }) {
           {st.film && <div className="film" style={{ background: `rgb(${st.film.r},${st.film.g},${st.film.b})`, opacity: st.film.a, transitionDuration: `${st.film.ms}ms` }} />}
           {st.windowOn && st.lines.length > 0 && (
             <div className="textbox" key={st.lines[0].speaker}>
-              {st.lines[0].speaker && <div className="nameplate">{st.lines[0].speaker}</div>}
+              {st.lines[0].speaker && <div className="nameplate" style={{ color: speakerColor(st.lines[0].speaker) }}>{st.lines[0].speaker}</div>}
               <div className="textbody">
                 {st.lines.map((l, i) => (
                   <p key={i}>{l.text.slice(0, l.shown)}{st.waiting && i === st.lines.length - 1 && <span className="caret">▼</span>}</p>

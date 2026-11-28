@@ -26,3 +26,22 @@ export function speakerFromVoice(voice: string): string {
   }
   return name
 }
+
+const FALLBACK_COLOR = '#d9a3a3'
+// [motifs (romaji / français / japonais), couleur du nom]
+const COLORS: [RegExp, string][] = [
+  [/mion|魅音/i, '#5fd16f'],
+  [/shion|詩音/i, '#38d1b0'],
+  [/rena|レナ|竜宮/i, '#ff9a3c'],
+  [/keiichi|圭一/i, '#c9a27a'],
+  [/rika|梨花/i, '#5aa5ff'],
+  [/satoko|沙都子/i, '#ffd84a'],
+  [/satoshi|悟史/i, '#9ab6d6'],
+  [/hanyuu?|羽入/i, '#c79aff'],
+  [/takano|鷹野/i, '#e8605f'],
+  [/tomitake|富竹/i, '#8fa8c0'],
+  [/irie|入江/i, '#7ad0e0'],
+  [/oishi|ōishi|大石/i, '#b8b8b8'],
+]
+/** Couleur du nom d'un personnage (couleur par défaut si inconnu). */
+export const speakerColor = (name: string) => COLORS.find(([re]) => re.test(name))?.[1] ?? FALLBACK_COLOR
