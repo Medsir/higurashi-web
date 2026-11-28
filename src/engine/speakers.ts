@@ -42,6 +42,8 @@ const COLORS: [RegExp, string][] = [
   [/tomitake|富竹/i, '#8fa8c0'],
   [/irie|入江/i, '#7ad0e0'],
   [/oishi|ōishi|大石/i, '#b8b8b8'],
+  [/maman|mama|mom|mother|母/i, '#f29ac6'],
+  [/papa|dad|father|父/i, '#6fa0c8'],
 ]
 /** Couleur du nom d'un personnage (couleur par défaut si inconnu). */
 export const speakerColor = (name: string) => COLORS.find(([re]) => re.test(name))?.[1] ?? FALLBACK_COLOR
