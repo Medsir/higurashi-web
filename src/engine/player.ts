@@ -320,7 +320,10 @@ export class Player {
     const text = pick(a[1], a[3]).replace(/<[^>]*>/g, '')
     const speaker = pick(a[0], a[2])
     if (!text) return
-    const lines = [...this.state.lines, { speaker, text, shown: 0 }]
+    // Style VN : quand le locuteur change, on repart sur une nouvelle boîte de dialogue.
+    const prev = this.state.lines
+    const sameBox = prev.length > 0 && prev[prev.length - 1].speaker === speaker
+    const lines = [...(sameBox ? prev : []), { speaker, text, shown: 0 }]
     this.log.push(text)
     this.emit({ lines, windowOn: true })
     // machine à écrire

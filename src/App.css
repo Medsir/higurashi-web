@@ -29,8 +29,11 @@ button.on { background: #8a2a33; }
 @keyframes fo { from { opacity: 1 } to { opacity: 0 } }
 .film { transition-property: opacity; pointer-events: none; z-index: 50; }
 
-.textbox { position: absolute; z-index: 60; left: 6%; right: 6%; bottom: 5%; max-height: 62%; overflow: hidden; padding: 1.2em 1.6em; background: rgba(0,0,0,.72); border-radius: 6px; font-size: calc(var(--u) * 38); line-height: 1.55; display: flex; flex-direction: column; justify-content: flex-end; }
+.textbox { position: absolute; z-index: 60; left: 6%; right: 6%; bottom: 5%; max-height: 40%; min-height: 24%; padding: 1.2em 1.6em; background: rgba(0,0,0,.72); border-radius: 6px; font-size: calc(var(--u) * 38); line-height: 1.55; display: flex; flex-direction: column; justify-content: flex-start; animation: box-in .18s ease-out both; }
+.textbody { overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; flex: 1; }
 .textbox p { margin: 0; white-space: pre-wrap; }
+.nameplate { position: absolute; left: 1.2em; top: 0; transform: translateY(-100%); padding: .1em 1em; background: #7a1e27; border: 1px solid #d33; border-bottom: none; border-radius: 6px 6px 0 0; font-size: .85em; font-weight: 600; letter-spacing: .05em; line-height: 1.5; }
+@keyframes box-in { from { opacity: 0; transform: translateY(1.5%) } to { opacity: 1; transform: none } }
 .caret { position: absolute; right: 1em; bottom: .4em; animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: 0 } }
 

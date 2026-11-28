@@ -131,10 +131,11 @@ function Game({ onPanel }: { onPanel: (p: Panel) => void }) {
           )}
           {st.film && <div className="film" style={{ background: `rgb(${st.film.r},${st.film.g},${st.film.b})`, opacity: st.film.a, transitionDuration: `${st.film.ms}ms` }} />}
           {st.windowOn && st.lines.length > 0 && (
-            <div className="textbox">
-              {st.lines.map((l, i) => (
-                <p key={i}>{l.speaker && <b>{l.speaker}　</b>}{l.text.slice(0, l.shown)}</p>
-              ))}
+            <div className="textbox" key={st.lines[0].speaker}>
+              {st.lines[0].speaker && <div className="nameplate">{st.lines[0].speaker}</div>}
+              <div className="textbody">
+                {st.lines.map((l, i) => <p key={i}>{l.text.slice(0, l.shown)}</p>)}
+              </div>
               {st.waiting && <span className="caret">▼</span>}
             </div>
           )}
